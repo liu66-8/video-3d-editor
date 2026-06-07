@@ -1,0 +1,162 @@
+
+# 视频驱动三维可视化与智能编辑系统 - 配置文件
+# 重庆理工大学 - 计算机视觉课程论文项目
+
+project:
+  name: "视频驱动三维可视化与智能编辑系统"
+  version: "2.0.0"
+  author: "重庆理工大学研究生"
+  description: "从视频输入到三维生成、三维理解、场景编辑的完整端到端系统"
+
+# 路径配置
+paths:
+  root: "${PROJECT_ROOT}"
+  data: "data"
+  models:
+    trained: "models/trained"
+    pretrained: "models/pretrained"
+  outputs:
+    exports: "outputs/exports"
+    cache: "outputs/cache"
+  assets:
+    images: "assets/images"
+    models: "assets/models"
+  logs: "logs"
+
+# 视频处理配置
+video:
+  supported_formats: [".mp4", ".avi", ".mov", ".mkv", ".webm"]
+  max_frames: 60
+  default_frames: 24
+  resolution: [384, 384]
+  preprocessing:
+    denoise: true
+    equalize_histogram: true
+    sharpen: true
+
+# 三维重建配置
+reconstruction:
+  method: "poisson"  # poisson, alpha_shape, convex_hull
+  poisson_depth: 8
+  alpha: 0.3
+  voxel_size: 0.02
+  remove_outliers: true
+  neighbor_count: 20
+  std_ratio: 2.0
+
+  # 端到端重建 (DUSt3R / COLMAP + 3DGS)
+  e2e:
+    backend: "auto"  # auto, pycolmap, dust3r
+    enable_3dgs: true
+    model:
+      depth_anything: "depth-anything/Depth-Anything-V2-Large-hf"
+      dust3r: "naver/DUSt3R_ViTLarge_BaseDecoder_512_dpt"
+    dust3r:
+      image_size: 512
+      min_confidence: 0.3
+      max_points: 500000
+    3dgs:
+      iterations: 300
+      densify_interval: 100
+      prune_alpha_threshold: 0.005
+      max_gaussians: 200000
+  advanced:
+    pose_estimation:
+      use_depth_constrained_scale: true
+      min_feature_matches: 30
+      ransac_threshold: 3.0
+    depth:
+      unified_median_target: 2.0
+      multiview_alignment: true
+    filtering:
+      statistical_std_ratio: 3.0
+      radius_radius: 0.05
+      radius_nb_points: 6
+      voxel_size: 0.01
+    nerf:
+      scene_radius_multiplier: 1.5
+      num_samples: 64
+
+# 实例分割配置
+segmentation:
+  min_component_size: 10
+  max_clusters: 6
+  use_connectivity: true
+
+# 材质系统配置
+materials:
+  types:
+    - name: "金属"
+      color: [0.78, 0.80, 0.86]
+      metallic: 1.0
+      roughness: 0.08
+      gloss: 0.95
+    - name: "木质"
+      color: [0.58, 0.38, 0.22]
+      metallic: 0.0
+      roughness: 0.78
+      gloss: 0.18
+    - name: "塑料"
+      color: [0.90, 0.15, 0.15]
+      metallic: 0.0
+      roughness: 0.34
+      gloss: 0.38
+    - name: "玻璃"
+      color: [0.72, 0.88, 0.98]
+      metallic: 0.0
+      roughness: 0.03
+      gloss: 0.98
+    - name: "石材"
+      color: [0.56, 0.56, 0.59]
+      metallic: 0.0
+      roughness: 0.92
+      gloss: 0.08
+    - name: "陶瓷"
+      color: [0.92, 0.92, 0.88]
+      metallic: 0.0
+      roughness: 0.50
+      gloss: 0.32
+
+# 光照系统配置
+lighting:
+  default_lights:
+    - type: "ambient"
+      intensity: 0.6
+      color: "#ffffff"
+    - type: "directional"
+      intensity: 1.0
+      color: "#fff6e8"
+      position: [20.0, 20.0, 20.0]
+  max_lights: 5
+
+# 模型导入导出配置
+io:
+  supported_import_formats: [".obj", ".ply", ".stl", ".glb", ".gltf", ".off"]
+  supported_export_formats: [".obj", ".ply", ".glb"]
+  default_export_format: ".glb"
+
+# 训练配置
+training:
+  dataset: "ModelNet10"
+  dataset_url: "http://3dvision.princeton.edu/projects/2014/3DShapeNets/ModelNet10.zip"
+  num_points: 512
+  batch_size: 16
+  epochs: 30
+  learning_rate: 0.001
+  max_samples_per_class: 80
+  validation_split: 0.15
+  device: "auto"  # auto, cuda, cpu
+
+# 日志配置
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/app.log"
+  max_bytes: 10485760  # 10MB
+  backup_count: 5
+
+# UI配置
+ui:
+  theme: "dark"
+  page_title: "视频驱动三维可视化与智能编辑系统"
+  layout: "wide"
